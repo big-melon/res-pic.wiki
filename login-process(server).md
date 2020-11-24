@@ -100,7 +100,7 @@
 	- 情况同上述的无状态。
 
 ### 重启情况：
-Login Server的状态不涉及到玩家登录过程的任何缓存，所以重启后，不需要容灾恢复。
+Login Server的状态不涉及到玩家登录过程的任何缓存，所以重启后不需要容灾恢复。
 
 ## RoleSever容灾：
 * Login Server 处理的玩家状态为Login Server登录完成、Role Server登录完成、玩家退出。
