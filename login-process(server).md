@@ -71,8 +71,8 @@
     3. 判断玩家是否顶号：通过获取玩家cache查看玩家的状态，若玩家状态处于RoleServer登录完成时需要进行顶号处理。
 		- 顶号处理：从上述的玩家cache中获取到对应的RoleServer节点名，向该节点的gatewey服务发出踢出玩家通知；重新设置玩家cache的玩家状态为LoginServer登录完成。
 	4. 当获取不到该玩家的玩家cache，则进行选择合适的RoleServer操作；首先通过as区域节点相关cache获取可用的所有RoleServer节点，然后在通过RoleServer节点已完成登陆的玩家cache's key列表统计数量，最后两者为参数得出人数最少的RoleServer作为本次玩家的代理节点。
-	5. 选择出合适的RoleServer后更新玩家cache并且玩家状态设置为LoginServer登录完成，添加玩家cache到RoleServer节点所有玩家的玩家cache's key列表。
-	6. 生成登录授权码：使用crypt生成授权吗后设置到玩家授权码。
+	5. 选择出合适的RoleServer后添加玩家cache并且玩家状态设置为LoginServer登录完成，添加玩家cache's key到RoleServer节点所有玩家的玩家cache's key列表。
+	6. 生成登录授权码：使用crypt生成授权码后设置到玩家授权码。
 	7. 为该账号解开登录锁。
 	8. LoginServer登录成功，返回选中的RoleServer节点ip和授权码给客户端。
 
@@ -91,17 +91,17 @@
  ![avatar](https://raw.githubusercontent.com/big-melon/res-pic/master/server/pic/login-2.jpg)
 
 # 登录容灾梳理
-登录容灾分为LoginServer容灾、RoleServer容灾、Redis容灾、RoleDB容灾；分别梳理上述节点宕机、重启在不同玩家状态的情况。处理容灾中心在as区域ascenter的asrecovery服务。
+登录容灾分为LoginServer容灾、RoleServer容灾、Redis容灾；分别梳理上述节点宕机、重启在不同玩家状态的情况。处理容灾中心在as区域ascenter的asrecovery服务。
 ## LoginServer容灾：
 * Login Server 处理的玩家状态为无状态、Login Server登录完成、Role Server登录完成、玩家退出。
 
 ### 宕机情况：
 * 无状态：
-	- 因为Login Server开始处理登录逻辑时可能设置了登录锁，处于该状态的玩家会需要最大等待300秒后才能进行选择其他LoginServer进行登录。
+	- 因为Login Server开始处理登录逻辑时可能设置了登录锁，处于该状态的玩家会需要等待锁解开时间后才能进行选择其他LoginServer进行登录。
 * Login Server登录完成：
 	- Login Server已经处理完该状态下玩家的登录并选择了适合的RoleServer更新到玩家cache和生成授权码到玩家相关缓存里。此时宕机并不会对该玩家本次登录流程造成影响。
-*Role Server登录完成：
-	- 处于该状态的玩家在Login Server进行的是顶号流程；在玩家对应的RoleServer可能会执行退出操作，然后因为可能设置了登录锁，需要等待最大等待300秒后才能进行选择其他LoginServer进行登录。
+* Role Server登录完成：
+	- 处于该状态的玩家在Login Server进行的是顶号流程；在玩家对应的RoleServer可能会执行退出操作，然后因为可能设置了登录锁，需要等待等待锁解开时间后才能进行选择其他LoginServer进行登录。
 * 玩家退出：
 	- 情况同上述的无状态。
 
@@ -127,7 +127,7 @@ Login Server的状态不涉及到玩家登录过程的任何缓存，所以重�
 * asrecovery检查到RoleServer重启后从可用RoleServer节点列表缓存中增加该节点。
 
 ## Redis容灾
-* asrecovery会定时检查redis的玩家相关cache可用标志。当不可用时代表redis宕机重启了，asrecovery会向as区域全部的role server 发送把全部玩家信息同步到redis的通知并在接受到全部通知返回后设置redis可用。
+* asrecovery会定时检查redis的玩家相关cache可用标志。当不可用时代表redis宕机重启了，asrecovery会向as区域全部的role server 发送把全部玩家信息同步到redis的通知；最后在接受到全部role server上报完成的通知后后设置redis可用。
 
 ### 流程图:
  ![avatar](https://raw.githubusercontent.com/big-melon/res-pic/master/server/pic/login-redis-crash.jpg)
