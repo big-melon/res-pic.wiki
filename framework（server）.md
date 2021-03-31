@@ -1,4 +1,4 @@
-#组网
+# 组网
  * 服务器框架的分布式集群分为多个区域系统，单个区域系统部署于同一个内网，每个区域系统拥有自己独立的数据库和缓存服务。
 
 ## 区域、进程种类
@@ -87,7 +87,7 @@
 			- 附属进程启动时向supermonitor注册， 并定时发送心跳包给supemonitor。
 			- 监控自身附属的进程所在区域内的各个slaveflow附属进程的心跳包，对于心跳超时的进程会通知supemonitor进行报警。
 			- 提供注册slaveflow附属进程的注册、宕机等事件回调。
-		- 服务附属进程：gs区域的master进程、as区域的center进程。
+		- 服务附属进程：gs区域的master进程、ms区域的center进程、as区域的center进程。
 	- slaveflow
 		- 服务作用：
 			- 附属进程启动时向区域内的masterflow的附属进程进行注册，并定时发送心跳包给masterflow。
